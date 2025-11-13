@@ -1,0 +1,597 @@
+import React, { useState, useEffect } from 'react';
+import { Globe, Trophy, Flag, MapPin, Building2, Users, Clock, Home, Moon, Sun, Share2, Lightbulb } from 'lucide-react';
+
+const paises = [
+  { n: "España", ne: "Spain", c: "Madrid", cont: "Europa", ce: "Europe", r: "Sur Europa", re: "South Europe", f: "🇪🇸", p: "47M", ci: ["Madrid", "Barcelona", "Valencia", "Sevilla", "Zaragoza"], ff: "8000km costa", fe: "8000km coast" },
+  { n: "Francia", ne: "France", c: "París", cont: "Europa", ce: "Europe", r: "Oeste Europa", re: "West Europe", f: "🇫🇷", p: "67M", ci: ["París", "Marsella", "Lyon", "Toulouse", "Niza"], ff: "Más visitado", fe: "Most visited" },
+  { n: "Alemania", ne: "Germany", c: "Berlín", cont: "Europa", ce: "Europe", r: "Centro Europa", re: "Central Europe", f: "🇩🇪", p: "83M", ci: ["Berlín", "Hamburgo", "Múnich", "Colonia", "Frankfurt"], ff: "1500 cervezas", fe: "1500 beers" },
+  { n: "Italia", ne: "Italy", c: "Roma", cont: "Europa", ce: "Europe", r: "Sur Europa", re: "South Europe", f: "🇮🇹", p: "60M", ci: ["Roma", "Milán", "Nápoles", "Turín", "Palermo"], ff: "Más UNESCO", fe: "Most UNESCO" },
+  { n: "Reino Unido", ne: "UK", c: "Londres", cont: "Europa", ce: "Europe", r: "Norte Europa", re: "North Europe", f: "🇬🇧", p: "67M", ci: ["Londres", "Birmingham", "Leeds", "Glasgow", "Sheffield"], ff: "Té nacional", fe: "National tea" },
+  { n: "Portugal", ne: "Portugal", c: "Lisboa", cont: "Europa", ce: "Europe", r: "Sur Europa", re: "South Europe", f: "🇵🇹", p: "10M", ci: ["Lisboa", "Oporto", "Vila Nova", "Amadora", "Braga"], ff: "Navegantes", fe: "Navigators" },
+  { n: "Estados Unidos", ne: "USA", c: "Washington", cont: "América", ce: "America", r: "Norte América", re: "North America", f: "🇺🇸", p: "331M", ci: ["Nueva York", "Los Angeles", "Chicago", "Houston", "Phoenix"], ff: "Sin idioma oficial", fe: "No official language" },
+  { n: "México", ne: "Mexico", c: "CDMX", cont: "América", ce: "America", r: "Norte América", re: "North America", f: "🇲🇽", p: "128M", ci: ["CDMX", "Guadalajara", "Monterrey", "Puebla", "Tijuana"], ff: "Inventó chocolate", fe: "Invented chocolate" },
+  { n: "Brasil", ne: "Brazil", c: "Brasilia", cont: "América", ce: "America", r: "Sur América", re: "South America", f: "🇧🇷", p: "212M", ci: ["São Paulo", "Río", "Brasilia", "Salvador", "Fortaleza"], ff: "Amazonas", fe: "Amazon" },
+  { n: "Argentina", ne: "Argentina", c: "Buenos Aires", cont: "América", ce: "America", r: "Sur América", re: "South America", f: "🇦🇷", p: "45M", ci: ["Buenos Aires", "Córdoba", "Rosario", "Mendoza", "La Plata"], ff: "Dulce de leche", fe: "Dulce de leche" },
+  { n: "Canadá", ne: "Canada", c: "Ottawa", cont: "América", ce: "America", r: "Norte América", re: "North America", f: "🇨🇦", p: "38M", ci: ["Toronto", "Montreal", "Vancouver", "Calgary", "Edmonton"], ff: "Costa larga", fe: "Long coast" },
+  { n: "China", ne: "China", c: "Pekín", cont: "Asia", ce: "Asia", r: "Este Asia", re: "East Asia", f: "🇨🇳", p: "1441M", ci: ["Shanghai", "Pekín", "Cantón", "Shenzhen", "Chengdú"], ff: "Papel pólvora", fe: "Paper gunpowder" },
+  { n: "Japón", ne: "Japan", c: "Tokio", cont: "Asia", ce: "Asia", r: "Este Asia", re: "East Asia", f: "🇯🇵", p: "126M", ci: ["Tokio", "Yokohama", "Osaka", "Nagoya", "Sapporo"], ff: "6800 islas", fe: "6800 islands" },
+  { n: "India", ne: "India", c: "Nueva Delhi", cont: "Asia", ce: "Asia", r: "Sur Asia", re: "South Asia", f: "🇮🇳", p: "1380M", ci: ["Bombay", "Delhi", "Bangalore", "Hyderabad", "Ahmedabad"], ff: "700 idiomas", fe: "700 languages" },
+  { n: "Rusia", ne: "Russia", c: "Moscú", cont: "Europa", ce: "Europe", r: "Este Europa", re: "East Europe", f: "🇷🇺", p: "146M", ci: ["Moscú", "San Petersburgo", "Novosibirsk", "Ekaterimburgo", "Kazán"], ff: "Más grande", fe: "Largest" },
+  { n: "Australia", ne: "Australia", c: "Canberra", cont: "Oceanía", ce: "Oceania", r: "Oceanía", re: "Oceania", f: "🇦🇺", p: "25M", ci: ["Sídney", "Melbourne", "Brisbane", "Perth", "Adelaida"], ff: "Serpientes", fe: "Snakes" },
+  { n: "Egipto", ne: "Egypt", c: "El Cairo", cont: "África", ce: "Africa", r: "Norte África", re: "North Africa", f: "🇪🇬", p: "102M", ci: ["El Cairo", "Alejandría", "Guiza", "Shubra", "Port Said"], ff: "Pirámides", fe: "Pyramids" },
+  { n: "Sudáfrica", ne: "South Africa", c: "Pretoria", cont: "África", ce: "Africa", r: "Sur África", re: "South Africa", f: "🇿🇦", p: "59M", ci: ["Johannesburgo", "Ciudad del Cabo", "Durban", "Pretoria", "Port Elizabeth"], ff: "3 capitales", fe: "3 capitals" },
+  { n: "Corea del Sur", ne: "South Korea", c: "Seúl", cont: "Asia", ce: "Asia", r: "Este Asia", re: "East Asia", f: "🇰🇷", p: "52M", ci: ["Seúl", "Busán", "Incheon", "Daegu", "Daejeon"], ff: "Internet rápido", fe: "Fast internet" },
+  { n: "Turquía", ne: "Turkey", c: "Ankara", cont: "Asia", ce: "Asia", r: "Oeste Asia", re: "West Asia", f: "🇹🇷", p: "84M", ci: ["Estambul", "Ankara", "Esmirna", "Bursa", "Adana"], ff: "2 continentes", fe: "2 continents" },
+  { n: "Polonia", ne: "Poland", c: "Varsovia", cont: "Europa", ce: "Europe", r: "Este Europa", re: "East Europe", f: "🇵🇱", p: "38M", ci: ["Varsovia", "Cracovia", "Łódź", "Breslavia", "Poznań"], ff: "17 Nobel", fe: "17 Nobel" },
+  { n: "Países Bajos", ne: "Netherlands", c: "Ámsterdam", cont: "Europa", ce: "Europe", r: "Oeste Europa", re: "West Europe", f: "🇳🇱", p: "17M", ci: ["Ámsterdam", "Rotterdam", "La Haya", "Utrecht", "Eindhoven"], ff: "Bajo mar", fe: "Below sea" },
+  { n: "Grecia", ne: "Greece", c: "Atenas", cont: "Europa", ce: "Europe", r: "Sur Europa", re: "South Europe", f: "🇬🇷", p: "11M", ci: ["Atenas", "Tesalónica", "Patras", "Pireo", "Heraklion"], ff: "6000 islas", fe: "6000 islands" },
+  { n: "Suecia", ne: "Sweden", c: "Estocolmo", cont: "Europa", ce: "Europe", r: "Norte Europa", re: "North Europe", f: "🇸🇪", p: "10M", ci: ["Estocolmo", "Gotemburgo", "Malmö", "Uppsala", "Västerås"], ff: "Cinturón", fe: "Seatbelt" },
+  { n: "Noruega", ne: "Norway", c: "Oslo", cont: "Europa", ce: "Europe", r: "Norte Europa", re: "North Europe", f: "🇳🇴", p: "5M", ci: ["Oslo", "Bergen", "Trondheim", "Stavanger", "Drammen"], ff: "Fiordos", fe: "Fjords" },
+  { n: "Tailandia", ne: "Thailand", c: "Bangkok", cont: "Asia", ce: "Asia", r: "Sudeste Asia", re: "Southeast Asia", f: "🇹🇭", p: "70M", ci: ["Bangkok", "Nonthaburi", "Pak Kret", "Hat Yai", "Chiang Mai"], ff: "No colonizado", fe: "Not colonized" },
+  { n: "Vietnam", ne: "Vietnam", c: "Hanói", cont: "Asia", ce: "Asia", r: "Sudeste Asia", re: "Southeast Asia", f: "🇻🇳", p: "97M", ci: ["Ho Chi Minh", "Hanói", "Da Nang", "Bien Hoa", "Nha Trang"], ff: "Café", fe: "Coffee" },
+  { n: "Chile", ne: "Chile", c: "Santiago", cont: "América", ce: "America", r: "Sur América", re: "South America", f: "🇨🇱", p: "19M", ci: ["Santiago", "Puente Alto", "Antofagasta", "Viña", "Valparaíso"], ff: "Largo", fe: "Long" },
+  { n: "Perú", ne: "Peru", c: "Lima", cont: "América", ce: "America", r: "Sur América", re: "South America", f: "🇵🇪", p: "33M", ci: ["Lima", "Arequipa", "Trujillo", "Chiclayo", "Piura"], ff: "3000 papas", fe: "3000 potatoes" },
+  { n: "Colombia", ne: "Colombia", c: "Bogotá", cont: "América", ce: "America", r: "Sur América", re: "South America", f: "🇨🇴", p: "51M", ci: ["Bogotá", "Medellín", "Cali", "Barranquilla", "Cartagena"], ff: "Biodiverso", fe: "Biodiverse" }
+{ n: "Bélgica", ne: "Belgium", c: "Bruselas", cont: "Europa", ce: "Europe", r: "Oeste Europa", re: "West Europe", f: "🇧🇪", p: "11M", ci: ["Bruselas", "Amberes", "Gante", "Charleroi", "Lieja"], ff: "Capital chocolate", fe: "Chocolate capital" },
+{ n: "Suiza", ne: "Switzerland", c: "Berna", cont: "Europa", ce: "Europe", r: "Centro Europa", re: "Central Europe", f: "🇨🇭", p: "8M", ci: ["Zúrich", "Ginebra", "Basilea", "Berna", "Lausana"], ff: "4 idiomas oficiales", fe: "4 official languages" },
+{ n: "Austria", ne: "Austria", c: "Viena", cont: "Europa", ce: "Europe", r: "Centro Europa", re: "Central Europe", f: "🇦🇹", p: "9M", ci: ["Viena", "Graz", "Linz", "Salzburgo", "Innsbruck"], ff: "Patria Mozart", fe: "Mozart homeland" },
+{ n: "Dinamarca", ne: "Denmark", c: "Copenhague", cont: "Europa", ce: "Europe", r: "Norte Europa", re: "North Europe", f: "🇩🇰", p: "6M", ci: ["Copenhague", "Aarhus", "Odense", "Aalborg", "Esbjerg"], ff: "País más feliz", fe: "Happiest country" },
+{ n: "Finlandia", ne: "Finland", c: "Helsinki", cont: "Europa", ce: "Europe", r: "Norte Europa", re: "North Europe", f: "🇫🇮", p: "5M", ci: ["Helsinki", "Espoo", "Tampere", "Vantaa", "Oulu"], ff: "188000 lagos", fe: "188000 lakes" },
+{ n: "Irlanda", ne: "Ireland", c: "Dublín", cont: "Europa", ce: "Europe", r: "Norte Europa", re: "North Europe", f: "🇮🇪", p: "5M", ci: ["Dublín", "Cork", "Limerick", "Galway", "Waterford"], ff: "Sin serpientes", fe: "No snakes" },
+{ n: "Islandia", ne: "Iceland", c: "Reikiavik", cont: "Europa", ce: "Europe", r: "Norte Europa", re: "North Europe", f: "🇮🇸", p: "0.4M", ci: ["Reikiavik", "Kópavogur", "Hafnarfjörður", "Akureyri", "Garðabær"], ff: "Géiseres volcanes", fe: "Geysers volcanoes" },
+{ n: "Croacia", ne: "Croatia", c: "Zagreb", cont: "Europa", ce: "Europe", r: "Sur Europa", re: "South Europe", f: "🇭🇷", p: "4M", ci: ["Zagreb", "Split", "Rijeka", "Osijek", "Zadar"], ff: "Costa dálmata", fe: "Dalmatian coast" },
+{ n: "Serbia", ne: "Serbia", c: "Belgrado", cont: "Europa", ce: "Europe", r: "Sur Europa", re: "South Europe", f: "🇷🇸", p: "7M", ci: ["Belgrado", "Novi Sad", "Niš", "Kragujevac", "Subotica"], ff: "Rakija bebida", fe: "Rakija drink" },
+{ n: "Bulgaria", ne: "Bulgaria", c: "Sofía", cont: "Europa", ce: "Europe", r: "Este Europa", re: "East Europe", f: "🇧🇬", p: "7M", ci: ["Sofía", "Plovdiv", "Varna", "Burgas", "Ruse"], ff: "Valle rosas", fe: "Rose valley" },
+{ n: "Rumania", ne: "Romania", c: "Bucarest", cont: "Europa", ce: "Europe", r: "Este Europa", re: "East Europe", f: "🇷🇴", p: "19M", ci: ["Bucarest", "Cluj", "Timișoara", "Iași", "Constanza"], ff: "Transilvania Drácula", fe: "Transylvania Dracula" },
+{ n: "Chequia", ne: "Czechia", c: "Praga", cont: "Europa", ce: "Europe", r: "Centro Europa", re: "Central Europe", f: "🇨🇿", p: "11M", ci: ["Praga", "Brno", "Ostrava", "Pilsen", "Liberec"], ff: "Mejor cerveza", fe: "Best beer" },
+{ n: "Hungría", ne: "Hungary", c: "Budapest", cont: "Europa", ce: "Europe", r: "Centro Europa", re: "Central Europe", f: "🇭🇺", p: "10M", ci: ["Budapest", "Debrecen", "Szeged", "Miskolc", "Pécs"], ff: "Baños termales", fe: "Thermal baths" },
+{ n: "Eslovaquia", ne: "Slovakia", c: "Bratislava", cont: "Europa", ce: "Europe", r: "Centro Europa", re: "Central Europe", f: "🇸🇰", p: "5M", ci: ["Bratislava", "Košice", "Prešov", "Žilina", "Nitra"], ff: "Montañas Tatras", fe: "Tatra mountains" },
+{ n: "Eslovenia", ne: "Slovenia", c: "Liubliana", cont: "Europa", ce: "Europe", r: "Sur Europa", re: "South Europe", f: "🇸🇮", p: "2M", ci: ["Liubliana", "Maribor", "Celje", "Kranj", "Velenje"], ff: "Lagos montañas", fe: "Lakes mountains" },
+{ n: "Estonia", ne: "Estonia", c: "Tallin", cont: "Europa", ce: "Europe", r: "Norte Europa", re: "North Europe", f: "🇪🇪", p: "1M", ci: ["Tallin", "Tartu", "Narva", "Pärnu", "Kohtla"], ff: "E-gobierno digital", fe: "Digital e-gov" },
+{ n: "Letonia", ne: "Latvia", c: "Riga", cont: "Europa", ce: "Europe", r: "Norte Europa", re: "North Europe", f: "🇱🇻", p: "2M", ci: ["Riga", "Daugavpils", "Liepāja", "Jelgava", "Jūrmala"], ff: "Ciudad art nouveau", fe: "Art nouveau city" },
+{ n: "Lituania", ne: "Lithuania", c: "Vilna", cont: "Europa", ce: "Europe", r: "Norte Europa", re: "North Europe", f: "🇱🇹", p: "3M", ci: ["Vilna", "Kaunas", "Klaipėda", "Šiauliai", "Panevėžys"], ff: "Centro Europa", fe: "Center Europe" },
+{ n: "Ucrania", ne: "Ukraine", c: "Kiev", cont: "Europa", ce: "Europe", r: "Este Europa", re: "East Europe", f: "🇺🇦", p: "44M", ci: ["Kiev", "Járkov", "Odesa", "Dnipró", "Donetsk"], ff: "Granero Europa", fe: "Europe breadbasket" },
+{ n: "Bielorrusia", ne: "Belarus", c: "Minsk", cont: "Europa", ce: "Europe", r: "Este Europa", re: "East Europe", f: "🇧🇾", p: "9M", ci: ["Minsk", "Gomel", "Mogilev", "Vitebsk", "Grodno"], ff: "Bosques vírgenes", fe: "Virgin forests" },
+{ n: "Albania", ne: "Albania", c: "Tirana", cont: "Europa", ce: "Europe", r: "Sur Europa", re: "South Europe", f: "🇦🇱", p: "3M", ci: ["Tirana", "Durrës", "Vlorë", "Elbasan", "Shkodër"], ff: "Búnkeres militares", fe: "Military bunkers" },
+{ n: "Macedonia del Norte", ne: "North Macedonia", c: "Skopie", cont: "Europa", ce: "Europe", r: "Sur Europa", re: "South Europe", f: "🇲🇰", p: "2M", ci: ["Skopie", "Bitola", "Kumanovo", "Prilep", "Tetovo"], ff: "Alejandro Magno", fe: "Alexander Great" },
+{ n: "Bosnia", ne: "Bosnia", c: "Sarajevo", cont: "Europa", ce: "Europe", r: "Sur Europa", re: "South Europe", f: "🇧🇦", p: "3M", ci: ["Sarajevo", "Banja Luka", "Tuzla", "Zenica", "Mostar"], ff: "Puente Mostar", fe: "Mostar bridge" },
+{ n: "Montenegro", ne: "Montenegro", c: "Podgorica", cont: "Europa", ce: "Europe", r: "Sur Europa", re: "South Europe", f: "🇲🇪", p: "0.6M", ci: ["Podgorica", "Nikšić", "Pljevlja", "Bijelo Polje", "Bar"], ff: "Costa adriática", fe: "Adriatic coast" },
+{ n: "Moldavia", ne: "Moldova", c: "Chisináu", cont: "Europa", ce: "Europe", r: "Este Europa", re: "East Europe", f: "🇲🇩", p: "3M", ci: ["Chisináu", "Tiraspol", "Bălți", "Bender", "Rîbnița"], ff: "Vinos excelentes", fe: "Excellent wines" },
+{ n: "Malta", ne: "Malta", c: "La Valeta", cont: "Europa", ce: "Europe", r: "Sur Europa", re: "South Europe", f: "🇲🇹", p: "0.5M", ci: ["La Valeta", "Birkirkara", "Mosta", "Qormi", "Zabbar"], ff: "Patrimonio UNESCO", fe: "UNESCO heritage" },
+{ n: "Chipre", ne: "Cyprus", c: "Nicosia", cont: "Asia", ce: "Asia", r: "Oeste Asia", re: "West Asia", f: "🇨🇾", p: "1M", ci: ["Nicosia", "Limassol", "Larnaca", "Famagusta", "Paphos"], ff: "Isla Afrodita", fe: "Aphrodite island" },
+{ n: "Luxemburgo", ne: "Luxembourg", c: "Luxemburgo", cont: "Europa", ce: "Europe", r: "Oeste Europa", re: "West Europe", f: "🇱🇺", p: "0.6M", ci: ["Luxemburgo", "Esch", "Dudelange", "Differdange", "Pétange"], ff: "País más rico", fe: "Richest country" },
+{ n: "Mónaco", ne: "Monaco", c: "Mónaco", cont: "Europa", ce: "Europe", r: "Oeste Europa", re: "West Europe", f: "🇲🇨", p: "0.04M", ci: ["Mónaco", "Monte Carlo", "La Condamine", "Fontvieille", "Moneghetti"], ff: "2º país pequeño", fe: "2nd smallest" },
+{ n: "Andorra", ne: "Andorra", c: "Andorra", cont: "Europa", ce: "Europe", r: "Sur Europa", re: "South Europe", f: "🇦🇩", p: "0.08M", ci: ["Andorra", "Escaldes", "Encamp", "Sant Julià", "La Massana"], ff: "Paraíso fiscal", fe: "Tax haven" },
+{ n: "Bolivia", ne: "Bolivia", c: "La Paz", cont: "América", ce: "America", r: "Sur América", re: "South America", f: "🇧🇴", p: "12M", ci: ["La Paz", "Santa Cruz", "Cochabamba", "Oruro", "Sucre"], ff: "Salar Uyuni", fe: "Uyuni salt flat" },
+{ n: "Paraguay", ne: "Paraguay", c: "Asunción", cont: "América", ce: "America", r: "Sur América", re: "South America", f: "🇵🇾", p: "7M", ci: ["Asunción", "Ciudad del Este", "San Lorenzo", "Capiatá", "Lambaré"], ff: "Bilingüe oficial", fe: "Official bilingual" },
+{ n: "Uruguay", ne: "Uruguay", c: "Montevideo", cont: "América", ce: "America", r: "Sur América", re: "South America", f: "🇺🇾", p: "3M", ci: ["Montevideo", "Salto", "Paysandú", "Las Piedras", "Rivera"], ff: "Mundial 1930", fe: "World Cup 1930" },
+{ n: "Ecuador", ne: "Ecuador", c: "Quito", cont: "América", ce: "America", r: "Sur América", re: "South America", f: "🇪🇨", p: "17M", ci: ["Guayaquil", "Quito", "Cuenca", "Santo Domingo", "Machala"], ff: "Islas Galápagos", fe: "Galapagos Islands" },
+{ n: "Venezuela", ne: "Venezuela", c: "Caracas", cont: "América", ce: "America", r: "Sur América", re: "South America", f: "🇻🇪", p: "28M", ci: ["Caracas", "Maracaibo", "Valencia", "Barquisimeto", "Maracay"], ff: "Salto Ángel", fe: "Angel Falls" },
+{ n: "Guyana", ne: "Guyana", c: "Georgetown", cont: "América", ce: "America", r: "Sur América", re: "South America", f: "🇬🇾", p: "0.8M", ci: ["Georgetown", "Linden", "New Amsterdam", "Anna Regina", "Bartica"], ff: "Inglés oficial", fe: "English official" },
+{ n: "Surinam", ne: "Suriname", c: "Paramaribo", cont: "América", ce: "America", r: "Sur América", re: "South America", f: "🇸🇷", p: "0.6M", ci: ["Paramaribo", "Lelydorp", "Nieuw Nickerie", "Moengo", "Nieuw Amsterdam"], ff: "Holandés oficial", fe: "Dutch official" },
+{ n: "Guyana Francesa", ne: "French Guiana", c: "Cayena", cont: "América", ce: "America", r: "Sur América", re: "South America", f: "🇬🇫", p: "0.3M", ci: ["Cayena", "Matoury", "Saint-Laurent", "Kourou", "Rémire"], ff: "Centro espacial", fe: "Space center" },
+{ n: "Costa Rica", ne: "Costa Rica", c: "San José", cont: "América", ce: "America", r: "Centro América", re: "Central America", f: "🇨🇷", p: "5M", ci: ["San José", "Limón", "Alajuela", "Heredia", "Cartago"], ff: "Sin ejército", fe: "No army" },
+{ n: "Panamá", ne: "Panama", c: "Panamá", cont: "América", ce: "America", r: "Centro América", re: "Central America", f: "🇵🇦", p: "4M", ci: ["Panamá", "San Miguelito", "Tocumen", "David", "Arraiján"], ff: "Canal interoceánico", fe: "Interoceanic canal" },
+{ n: "Nicaragua", ne: "Nicaragua", c: "Managua", cont: "América", ce: "America", r: "Centro América", re: "Central America", f: "🇳🇮", p: "7M", ci: ["Managua", "León", "Masaya", "Matagalpa", "Chinandega"], ff: "Lagos volcanes", fe: "Lakes volcanoes" },
+{ n: "Honduras", ne: "Honduras", c: "Tegucigalpa", cont: "América", ce: "America", r: "Centro América", re: "Central America", f: "🇭🇳", p: "10M", ci: ["Tegucigalpa", "San Pedro Sula", "Choloma", "La Ceiba", "El Progreso"], ff: "Ruinas Copán", fe: "Copan ruins" },
+{ n: "El Salvador", ne: "El Salvador", c: "San Salvador", cont: "América", ce: "America", r: "Centro América", re: "Central America", f: "🇸🇻", p: "6M", ci: ["San Salvador", "Soyapango", "Santa Ana", "San Miguel", "Mejicanos"], ff: "Más pequeño CA", fe: "Smallest CA" },
+{ n: "Guatemala", ne: "Guatemala", c: "Guatemala", cont: "América", ce: "America", r: "Centro América", re: "Central America", f: "🇬🇹", p: "18M", ci: ["Guatemala", "Mixco", "Villa Nueva", "Quetzaltenango", "Escuintla"], ff: "Cultura maya", fe: "Mayan culture" },
+{ n: "Belice", ne: "Belize", c: "Belmopán", cont: "América", ce: "America", r: "Centro América", re: "Central America", f: "🇧🇿", p: "0.4M", ci: ["Belize City", "San Ignacio", "Orange Walk", "Belmopán", "Dangriga"], ff: "Barrera coral", fe: "Coral reef" },
+{ n: "Cuba", ne: "Cuba", c: "La Habana", cont: "América", ce: "America", r: "Caribe", re: "Caribbean", f: "🇨🇺", p: "11M", ci: ["La Habana", "Santiago", "Camagüey", "Holguín", "Santa Clara"], ff: "Isla mayor Caribe", fe: "Largest Caribbean" },
+{ n: "República Dominicana", ne: "Dominican Rep", c: "Santo Domingo", cont: "América", ce: "America", r: "Caribe", re: "Caribbean", f: "🇩🇴", p: "11M", ci: ["Santo Domingo", "Santiago", "La Romana", "San Pedro", "Higüey"], ff: "1ª ciudad europea", fe: "1st European city" },
+{ n: "Haití", ne: "Haiti", c: "Puerto Príncipe", cont: "América", ce: "America", r: "Caribe", re: "Caribbean", f: "🇭🇹", p: "11M", ci: ["Puerto Príncipe", "Carrefour", "Delmas", "Cap-Haïtien", "Pétion"], ff: "1ª independencia", fe: "1st independence" },
+{ n: "Jamaica", ne: "Jamaica", c: "Kingston", cont: "América", ce: "America", r: "Caribe", re: "Caribbean", f: "🇯🇲", p: "3M", ci: ["Kingston", "Spanish Town", "Portmore", "Montego Bay", "May Pen"], ff: "Cuna reggae", fe: "Reggae birthplace" },
+{ n: "Trinidad y Tobago", ne: "Trinidad Tobago", c: "Puerto España", cont: "América", ce: "America", r: "Caribe", re: "Caribbean", f: "🇹🇹", p: "1M", ci: ["Puerto España", "Chaguanas", "San Fernando", "Arima", "Marabella"], ff: "Carnaval famoso", fe: "Famous carnival" },
+{ n: "Bahamas", ne: "Bahamas", c: "Nassau", cont: "América", ce: "America", r: "Caribe", re: "Caribbean", f: "🇧🇸", p: "0.4M", ci: ["Nassau", "Lucaya", "Freeport", "West End", "Coopers Town"], ff: "700 islas", fe: "700 islands" },
+{ n: "Barbados", ne: "Barbados", c: "Bridgetown", cont: "América", ce: "America", r: "Caribe", re: "Caribbean", f: "🇧🇧", p: "0.3M", ci: ["Bridgetown", "Speightstown", "Oistins", "Bathsheba", "Holetown"], ff: "Ron famoso", fe: "Famous rum" },
+{ n: "Santa Lucía", ne: "Saint Lucia", c: "Castries", cont: "América", ce: "America", r: "Caribe", re: "Caribbean", f: "🇱🇨", p: "0.2M", ci: ["Castries", "Vieux Fort", "Micoud", "Soufrière", "Dennery"], ff: "Pitons volcánicos", fe: "Volcanic pitons" },
+{ n: "Granada", ne: "Grenada", c: "Saint George", cont: "América", ce: "America", r: "Caribe", re: "Caribbean", f: "🇬🇩", p: "0.1M", ci: ["Saint George", "Gouyave", "Grenville", "Victoria", "Saint David"], ff: "Isla especias", fe: "Spice island" },
+{ n: "Singapur", ne: "Singapore", c: "Singapur", cont: "Asia", ce: "Asia", r: "Sudeste Asia", re: "Southeast Asia", f: "🇸🇬", p: "6M", ci: ["Singapur", "Woodlands", "Tampines", "Jurong", "Bedok"], ff: "Prohibido chicle", fe: "Gum banned" },
+{ n: "Malasia", ne: "Malaysia", c: "Kuala Lumpur", cont: "Asia", ce: "Asia", r: "Sudeste Asia", re: "Southeast Asia", f: "🇲🇾", p: "32M", ci: ["Kuala Lumpur", "George Town", "Ipoh", "Shah Alam", "Petaling"], ff: "Petronas torres", fe: "Petronas towers" },
+{ n: "Indonesia", ne: "Indonesia", c: "Yakarta", cont: "Asia", ce: "Asia", r: "Sudeste Asia", re: "Southeast Asia", f: "🇮🇩", p: "273M", ci: ["Yakarta", "Surabaya", "Bandung", "Bekasi", "Medan"], ff: "17000 islas", fe: "17000 islands" },
+{ n: "Filipinas", ne: "Philippines", c: "Manila", cont: "Asia", ce: "Asia", r: "Sudeste Asia", re: "Southeast Asia", f: "🇵🇭", p: "109M", ci: ["Manila", "Quezon", "Davao", "Caloocan", "Cebu"], ff: "7000 islas", fe: "7000 islands" },
+{ n: "Brunéi", ne: "Brunei", c: "Bandar", cont: "Asia", ce: "Asia", r: "Sudeste Asia", re: "Southeast Asia", f: "🇧🇳", p: "0.4M", ci: ["Bandar", "Kuala Belait", "Seria", "Tutong", "Bangar"], ff: "Sultanato rico", fe: "Rich sultanate" },
+{ n: "Timor Oriental", ne: "East Timor", c: "Dili", cont: "Asia", ce: "Asia", r: "Sudeste Asia", re: "Southeast Asia", f: "🇹🇱", p: "1M", ci: ["Dili", "Dare", "Baucau", "Maliana", "Suai"], ff: "País joven 2002", fe: "Young nation 2002" },
+{ n: "Laos", ne: "Laos", c: "Vientián", cont: "Asia", ce: "Asia", r: "Sudeste Asia", re: "Southeast Asia", f: "🇱🇦", p: "7M", ci: ["Vientián", "Pakse", "Savannakhet", "Luang Prabang", "Thakhek"], ff: "Sin mar", fe: "Landlocked" },
+{ n: "Camboya", ne: "Cambodia", c: "Phnom Penh", cont: "Asia", ce: "Asia", r: "Sudeste Asia", re: "Southeast Asia", f: "🇰🇭", p: "16M", ci: ["Phnom Penh", "Siem Reap", "Battambang", "Sihanoukville", "Kampong Cham"], ff: "Angkor Wat", fe: "Angkor Wat" },
+{ n: "Birmania", ne: "Myanmar", c: "Naipyidó", cont: "Asia", ce: "Asia", r: "Sudeste Asia", re: "Southeast Asia", f: "🇲🇲", p: "54M", ci: ["Rangún", "Mandalay", "Naipyidó", "Bago", "Mawlamyine"], ff: "Pagodas doradas", fe: "Golden pagodas" },
+{ n: "Bangladés", ne: "Bangladesh", c: "Daca", cont: "Asia", ce: "Asia", r: "Sur Asia", re: "South Asia", f: "🇧🇩", p: "164M", ci: ["Daca", "Chittagong", "Khulna", "Rajshahi", "Sylhet"], ff: "Más denso", fe: "Most dense" },
+{ n: "Pakistán", ne: "Pakistan", c: "Islamabad", cont: "Asia", ce: "Asia", r: "Sur Asia", re: "South Asia", f: "🇵🇰", p: "220M", ci: ["Karachi", "Lahore", "Faisalabad", "Rawalpindi", "Multan"], ff: "K2 montaña", fe: "K2 mountain" },
+{ n: "Nepal", ne: "Nepal", c: "Katmandú", cont: "Asia", ce: "Asia", r: "Sur Asia", re: "South Asia", f: "🇳🇵", p: "29M", ci: ["Katmandú", "Pokhara", "Lalitpur", "Bharatpur", "Biratnagar"], ff: "Monte Everest", fe: "Mount Everest" },
+{ n: "Bután", ne: "Bhutan", c: "Timbu", cont: "Asia", ce: "Asia", r: "Sur Asia", re: "South Asia", f: "🇧🇹", p: "0.8M", ci: ["Timbu", "Phuntsholing", "Paro", "Punakha", "Gelephu"], ff: "Felicidad nacional", fe: "National happiness" },
+{ n: "Sri Lanka", ne: "Sri Lanka", c: "Sri Jayawardenapura", cont: "Asia", ce: "Asia", r: "Sur Asia", re: "South Asia", f: "🇱🇰", p: "22M", ci: ["Colombo", "Dehiwala", "Moratuwa", "Jaffna", "Negombo"], ff: "Té Ceilán", fe: "Ceylon tea" },
+{ n: "Maldivas", ne: "Maldives", c: "Malé", cont: "Asia", ce: "Asia", r: "Sur Asia", re: "South Asia", f: "🇲🇻", p: "0.5M", ci: ["Malé", "Addu City", "Fuvahmulah", "Hithadhoo", "Kulhudhuffushi"], ff: "1200 islas", fe: "1200 islands" },
+{ n: "Afganistán", ne: "Afghanistan", c: "Kabul", cont: "Asia", ce: "Asia", r: "Sur Asia", re: "South Asia", f: "🇦🇫", p: "38M", ci: ["Kabul", "Kandahar", "Herat", "Mazar", "Jalalabad"], ff: "Ruta Seda", fe: "Silk Road" },
+{ n: "Irán", ne: "Iran", c: "Teherán", cont: "Asia", ce: "Asia", r: "Oeste Asia", re: "West Asia", f: "🇮🇷", p: "83M", ci: ["Teherán", "Mashhad", "Isfahan", "Karaj", "Shiraz"], ff: "Antigua Persia", fe: "Ancient Persia" },
+{ n: "Irak", ne: "Iraq", c: "Bagdad", cont: "Asia", ce: "Asia", r: "Oeste Asia", re: "West Asia", f: "🇮🇶", p: "40M", ci: ["Bagdad", "Basora", "Mosul", "Erbil", "Nayaf"], ff: "Mesopotamia", fe: "Mesopotamia" },
+{ n: "Arabia Saudita", ne: "Saudi Arabia", c: "Riad", cont: "Asia", ce: "Asia", r: "Oeste Asia", re: "West Asia", f: "🇸🇦", p: "34M", ci: ["Riad", "Jeddah", "La Meca", "Medina", "Dammam"], ff: "Lugar sagrado", fe: "Holy place" },
+{ n: "Emiratos Árabes", ne: "UAE", c: "Abu Dabi", cont: "Asia", ce: "Asia", r: "Oeste Asia", re: "West Asia", f: "🇦🇪", p: "10M", ci: ["Dubái", "Abu Dabi", "Sharjah", "Al Ain", "Ajman"], ff: "Rascacielos", fe: "Skyscrapers" },
+{ n: "Israel", ne: "Israel", c: "Jerusalén", cont: "Asia", ce: "Asia", r: "Oeste Asia", re: "West Asia", f: "🇮🇱", p: "9M", ci: ["Jerusalén", "Tel Aviv", "Haifa", "Rishon", "Petah Tikva"], ff: "Mar Muerto", fe: "Dead Sea" },
+{ n: "Jordania", ne: "Jordan", c: "Amán", cont: "Asia", ce: "Asia", r: "Oeste Asia", re: "West Asia", f: "🇯🇴", p: "10M", ci: ["Amán", "Zarqa", "Irbid", "Russeifa", "Wadi Musa"], ff: "Petra ciudad", fe: "Petra city" },
+{ n: "Líbano", ne: "Lebanon", c: "Beirut", cont: "Asia", ce: "Asia", r: "Oeste Asia", re: "West Asia", f: "🇱🇧", p: "7M", ci: ["Beirut", "Trípoli", "Sidón", "Tiro", "Nabatiye"], ff: "Cedros milenarios", fe: "Ancient cedars" },
+{ n: "Siria", ne: "Syria", c: "Damasco", cont: "Asia", ce: "Asia", r: "Oeste Asia", re: "West Asia", f: "🇸🇾", p: "17M", ci: ["Damasco", "Alepo", "Homs", "Latakia", "Hama"], ff: "Ciudad habitada", fe: "Oldest inhabited" },
+{ n: "Yemen", ne: "Yemen", c: "Saná", cont: "Asia", ce: "Asia", r: "Oeste Asia", re: "West Asia", f: "🇾🇪", p: "30M", ci: ["Saná", "Adén", "Taiz", "Hudayda", "Ibb"], ff: "Arabia Felix", fe: "Arabia Felix" },
+{ n: "Omán", ne: "Oman", c: "Mascate", cont: "Asia", ce: "Asia", r: "Oeste Asia", re: "West Asia", f: "🇴🇲", p: "5M", ci: ["Mascate", "Salalah", "Sohar", "Nizwa", "Sur"], ff: "Incienso antiguo", fe: "Ancient incense" },
+{ n: "Kuwait", ne: "Kuwait", c: "Kuwait", cont: "Asia", ce: "Asia", r: "Oeste Asia", re: "West Asia", f: "🇰🇼", p: "4M", ci: ["Kuwait", "Hawalli", "Salmiya", "Sabah", "Farwaniya"], ff: "Petróleo rico", fe: "Oil rich" },
+{ n: "Catar", ne: "Qatar", c: "Doha", cont: "Asia", ce: "Asia", r: "Oeste Asia", re: "West Asia", f: "🇶🇦", p: "3M", ci: ["Doha", "Al Rayyan", "Umm Salal", "Al Wakrah", "Al Khor"], ff: "Gas natural", fe: "Natural gas" },
+{ n: "Baréin", ne: "Bahrain", c: "Manama", cont: "Asia", ce: "Asia", r: "Oeste Asia", re: "West Asia", f: "🇧🇭", p: "1.6M", ci: ["Manama", "Riffa", "Muharraq", "Hamad Town", "Isa Town"], ff: "Perlas antiguas", fe: "Ancient pearls" },
+{ n: "Armenia", ne: "Armenia", c: "Ereván", cont: "Asia", ce: "Asia", r: "Oeste Asia", re: "West Asia", f: "🇦🇲", p: "3M", ci: ["Ereván", "Gyumri", "Vanadzor", "Vagharshapat", "Hrazdan"], ff: "1er país cristiano", fe: "1st Christian nation" },
+{ n: "Georgia", ne: "Georgia", c: "Tiflis", cont: "Asia", ce: "Asia", r: "Oeste Asia", re: "West Asia", f: "🇬🇪", p: "4M", ci: ["Tiflis", "Batumi", "Kutaisi", "Rustavi", "Gori"], ff: "Cuna del vino", fe: "Birthplace wine" },
+{ n: "Azerbaiyán", ne: "Azerbaijan", c: "Bakú", cont: "Asia", ce: "Asia", r: "Oeste Asia", re: "West Asia", f: "🇦🇿", p: "10M", ci: ["Bakú", "Ganja", "Sumqayit", "Mingachevir", "Lankaran"], ff: "Tierra fuego", fe: "Land of fire" },
+{ n: "Kazajistán", ne: "Kazakhstan", c: "Astaná", cont: "Asia", ce: "Asia", r: "Centro Asia", re: "Central Asia", f: "🇰🇿", p: "19M", ci: ["Almaty", "Astaná", "Shymkent", "Karagandá", "Aktobe"], ff: "9º más grande", fe: "9th largest" },
+{ n: "Uzbekistán", ne: "Uzbekistan", c: "Taskent", cont: "Asia", ce: "Asia", r: "Centro Asia", re: "Central Asia", f: "🇺🇿", p: "34M", ci: ["Taskent", "Namangán", "Samarcanda", "Andiyán", "Bukhara"], ff: "Ruta Seda", fe: "Silk Road" },
+{ n: "Turkmenistán", ne: "Turkmenistan", c: "Asjabad", cont: "Asia", ce: "Asia", r: "Centro Asia", re: "Central Asia", f: "🇹🇲", p: "6M", ci: ["Asjabad", "Türkmenabat", "Daşoguz", "Mary", "Balkanabat"], ff: "Puerta infierno", fe: "Door to hell" },
+{ n: "Tayikistán", ne: "Tajikistan", c: "Dusambé", cont: "Asia", ce: "Asia", r: "Centro Asia", re: "Central Asia", f: "🇹🇯", p: "9M", ci: ["Dusambé", "Khujand", "Kulob", "Bokhtar", "Istaravshan"], ff: "Montañas Pamir", fe: "Pamir mountains" },
+{ n: "Kirguistán", ne: "Kyrgyzstan", c: "Biskek", cont: "Asia", ce: "Asia", r: "Centro Asia", re: "Central Asia", f: "🇰🇬", p: "6M", ci: ["Biskek", "Osh", "Jalal-Abad", "Karakol", "Tokmok"], ff: "Tien Shan", fe: "Tien Shan" },
+{ n: "Mongolia", ne: "Mongolia", c: "Ulán Bator", cont: "Asia", ce: "Asia", r: "Este Asia", re: "East Asia", f: "🇲🇳", p: "3M", ci: ["Ulán Bator", "Erdenet", "Darkhan", "Choibalsan", "Mörön"], ff: "Gengis Kan", fe: "Genghis Khan" },
+{ n: "Corea del Norte", ne: "North Korea", c: "Pionyang", cont: "Asia", ce: "Asia", r: "Este Asia", re: "East Asia", f: "🇰🇵", p: "26M", ci: ["Pionyang", "Hamhung", "Chongjin", "Nampo", "Wonsan"], ff: "Aislado mundo", fe: "World isolated" },
+{ n: "Taiwán", ne: "Taiwan", c: "Taipéi", cont: "Asia", ce: "Asia", r: "Este Asia", re: "East Asia", f: "🇹🇼", p: "24M", ci: ["Taipéi", "Kaohsiung", "Taichung", "Tainan", "Banqiao"], ff: "Chips tecnología", fe: "Tech chips" },
+{ n: "Marruecos", ne: "Morocco", c: "Rabat", cont: "África", ce: "Africa", r: "Norte África", re: "North Africa", f: "🇲🇦", p: "37M", ci: ["Casablanca", "Rabat", "Fez", "Marrakech", "Tánger"], ff: "Dunas Sahara", fe: "Sahara dunes" },
+{ n: "Argelia", ne: "Algeria", c: "Argel", cont: "África", ce: "Africa", r: "Norte África", re: "North Africa", f: "🇩🇿", p: "43M", ci: ["Argel", "Orán", "Constantine", "Annaba", "Blida"], ff: "Mayor África", fe: "Largest Africa" },
+{ n: "Túnez", ne: "Tunisia", c: "Túnez", cont: "África", ce: "Africa", r: "Norte África", re: "North Africa", f: "🇹🇳", p: "12M", ci: ["Túnez", "Sfax", "Susa", "Kairouan", "Bizerta"], ff: "Cartago antigua", fe: "Ancient Carthage" },
+{ n: "Libia", ne: "Libya", c: "Trípoli", cont: "África", ce: "Africa", r: "Norte África", re: "North Africa", f: "🇱🇾", p: "7M", ci: ["Trípoli", "Bengasi", "Misrata", "Bayda", "Zawiya"], ff: "Desierto Sahara", fe: "Sahara desert" },
+{ n: "Mauritania", ne: "Mauritania", c: "Nuakchot", cont: "África", ce: "Africa", r: "Oeste África", re: "West Africa", f: "🇲🇷", p: "5M", ci: ["Nuakchot", "Nuadibú", "Rosso", "Kaédi", "Kiffa"], ff: "Ojo Sahara", fe: "Sahara eye" },
+{ n: "Malí", ne: "Mali", c: "Bamako", cont: "África", ce: "Africa", r: "Oeste África", re: "West Africa", f: "🇲🇱", p: "20M", ci: ["Bamako", "Sikasso", "Mopti", "Koutiala", "Kayes"], ff: "Tombuctú antigua", fe: "Ancient Timbuktu" },
+{ n: "Níger", ne: "Niger", c: "Niamey", cont: "África", ce: "Africa", r: "Oeste África", re: "West Africa", f: "🇳🇪", p: "24M", ci: ["Niamey", "Zinder", "Maradi", "Agadez", "Tahoua"], ff: "Uranio rico", fe: "Uranium rich" },
+{ n: "Chad", ne: "Chad", c: "Yamena", cont: "África", ce: "Africa", r: "Centro África", re: "Central Africa", f: "🇹🇩", p: "16M", ci: ["Yamena", "Moundou", "Sarh", "Abéché", "Kelo"], ff: "Lago Chad", fe: "Lake Chad" },
+{ n: "Sudán", ne: "Sudan", c: "Jartum", cont: "África", ce: "Africa", r: "Norte África", re: "North Africa", f: "🇸🇩", p: "43M", ci: ["Jartum", "Omdurmán", "Port Sudan", "Kassala", "Nyala"], ff: "Pirámides nubias", fe: "Nubian pyramids" },
+{ n: "Sudán del Sur", ne: "South Sudan", c: "Yuba", cont: "África", ce: "Africa", r: "Este África", re: "East Africa", f: "🇸🇸", p: "11M", ci: ["Yuba", "Malakal", "Wau", "Yei", "Bor"], ff: "País más joven", fe: "Youngest country" },
+{ n: "Etiopía", ne: "Ethiopia", c: "Adís Abeba", cont: "África", ce: "Africa", r: "Este África", re: "East Africa", f: "🇪🇹", p: "115M", ci: ["Adís Abeba", "Dire Dawa", "Mekele", "Gondar", "Bahir Dar"], ff: "Origen café", fe: "Coffee origin" },
+{ n: "Eritrea", ne: "Eritrea", c: "Asmara", cont: "África", ce: "Africa", r: "Este África", re: "East Africa", f: "🇪🇷", p: "3M", ci: ["Asmara", "Keren", "Massawa", "Assab", "Mendefera"], ff: "Mar Rojo", fe: "Red Sea" },
+{ n: "Yibuti", ne: "Djibouti", c: "Yibuti", cont: "África", ce: "Africa", r: "Este África", re: "East Africa", f: "🇩🇯", p: "1M", ci: ["Yibuti", "Ali Sabieh", "Tadjoura", "Obock", "Dikhil"], ff: "Lago Assal", fe: "Lake Assal" },
+{ n: "Somalia", ne: "Somalia", c: "Mogadiscio", cont: "África", ce: "Africa", r: "Este África", re: "East Africa", f: "🇸🇴", p: "16M", ci: ["Mogadiscio", "Hargeisa", "Berbera", "Kismayo", "Merca"], ff: "Cuerno África", fe: "Horn Africa" },
+{ n: "Kenia", ne: "Kenya", c: "Nairobi", cont: "África", ce: "Africa", r: "Este África", re: "East Africa", f: "🇰🇪", p: "53M", ci: ["Nairobi", "Mombasa", "Kisumu", "Nakuru", "Eldoret"], ff: "Safaris", fe: "Safaris" },
+{ n: "Uganda", ne: "Uganda", c: "Kampala", cont: "África", ce: "Africa", r: "Este África", re: "East Africa", f: "🇺🇬", p: "45M", ci: ["Kampala", "Gulu", "Lira", "Mbarara", "Jinja"], ff: "Fuente Nilo", fe: "Nile source" },
+{ n: "Tanzania", ne: "Tanzania", c: "Dodoma", cont: "África", ce: "Africa", r: "Este África", re: "East Africa", f: "🇹🇿", p: "60M", ci: ["Dar es Salaam", "Mwanza", "Dodoma", "Arusha", "Mbeya"], ff: "Kilimanjaro", fe: "Kilimanjaro" },
+{ n: "Ruanda", ne: "Rwanda", c: "Kigali", cont: "África", ce: "Africa", r: "Este África", re: "East Africa", f: "🇷🇼", p: "13M", ci: ["Kigali", "Butare", "Gitarama", "Ruhengeri", "Gisenyi"], ff: "Mil colinas", fe: "Thousand hills" },
+{ n: "Burundi", ne: "Burundi", c: "Gitega", cont: "África", ce: "Africa", r: "Este África", re: "East Africa", f: "🇧🇮", p: "12M", ci: ["Bujumbura", "Gitega", "Muyinga", "Ruyigi", "Ngozi"], ff: "Tambores rituales", fe: "Ritual drums" },
+{ n: "Nigeria", ne: "Nigeria", c: "Abuya", cont: "África", ce: "Africa", r: "Oeste África", re: "West Africa", f: "🇳🇬", p: "206M", ci: ["Lagos", "Kano", "Ibadan", "Abuya", "Port Harcourt"], ff: "Más poblado", fe: "Most populous" },
+{ n: "Ghana", ne: "Ghana", c: "Acra", cont: "África", ce: "Africa", r: "Oeste África", re: "West Africa", f: "🇬🇭", p: "31M", ci: ["Acra", "Kumasi", "Tamale", "Sekondi", "Ashaiman"], ff: "Cacao oro", fe: "Cocoa gold" },
+{ n: "Costa de Marfil", ne: "Ivory Coast", c: "Yamusukro", cont: "África", ce: "Africa", r: "Oeste África", re: "West Africa", f: "🇨🇮", p: "26M", ci: ["Abiyán", "Yamusukro", "Bouaké", "Daloa", "Korhogo"], ff: "Mayor cacao", fe: "Top cocoa" },
+{ n: "Senegal", ne: "Senegal", c: "Dakar", cont: "África", ce: "Africa", r: "Oeste África", re: "West Africa", f: "🇸🇳", p: "17M", ci: ["Dakar", "Touba", "Thiès", "Kaolack", "Saint-Louis"], ff: "Isla Gorée", fe: "Goree Island" },
+{ n: "Gambia", ne: "Gambia", c: "Banjul", cont: "África", ce: "Africa", r: "Oeste África", re: "West Africa", f: "🇬🇲", p: "2M", ci: ["Serekunda", "Brikama", "Bakau", "Banjul", "Farafenni"], ff: "País río", fe: "River country" },
+{ n: "Guinea", ne: "Guinea", c: "Conakri", cont: "África", ce: "Africa", r: "Oeste África", re: "West Africa", f: "🇬🇳", p: "13M", ci: ["Conakri", "Nzérékoré", "Kankan", "Kindia", "Labé"], ff: "Bauxita rica", fe: "Bauxite rich" },
+{ n: "Guinea-Bisáu", ne: "Guinea-Bissau", c: "Bisáu", cont: "África", ce: "Africa", r: "Oeste África", re: "West Africa", f: "🇬🇼", p: "2M", ci: ["Bisáu", "Bafatá", "Gabú", "Bissorã", "Bolama"], ff: "Anacardos", fe: "Cashews" },
+{ n: "Sierra Leona", ne: "Sierra Leone", c: "Freetown", cont: "África", ce: "Africa", r: "Oeste África", re: "West Africa", f: "🇸🇱", p: "8M", ci: ["Freetown", "Bo", "Kenema", "Koidu", "Makeni"], ff: "Diamantes sangre", fe: "Blood diamonds" },
+{ n: "Liberia", ne: "Liberia", c: "Monrovia", cont: "África", ce: "Africa", r: "Oeste África", re: "West Africa", f: "🇱🇷", p: "5M", ci: ["Monrovia", "Gbarnga", "Kakata", "Bensonville", "Harper"], ff: "Esclavos libres", fe: "Freed slaves" },
+{ n: "Benín", ne: "Benin", c: "Porto Novo", cont: "África", ce: "Africa", r: "Oeste África", re: "West Africa", f: "🇧🇯", p: "12M", ci: ["Cotonú", "Porto Novo", "Parakou", "Djougou", "Bohicon"], ff: "Vudú origen", fe: "Voodoo origin" },
+{ n: "Togo", ne: "Togo", c: "Lomé", cont: "África", ce: "Africa", r: "Oeste África", re: "West Africa", f: "🇹🇬", p: "8M", ci: ["Lomé", "Sokodé", "Kara", "Atakpamé", "Kpalimé"], ff: "Estrecho largo", fe: "Long narrow" },
+{ n: "Burkina Faso", ne: "Burkina Faso", c: "Uagadugú", cont: "África", ce: "Africa", r: "Oeste África", re: "West Africa", f: "🇧🇫", p: "20M", ci: ["Uagadugú", "Bobo", "Koudougou", "Ouahigouya", "Banfora"], ff: "Tierra honesta", fe: "Land honest" },
+{ n: "Camerún", ne: "Cameroon", c: "Yaundé", cont: "África", ce: "Africa", r: "Centro África", re: "Central Africa", f: "🇨🇲", p: "26M", ci: ["Duala", "Yaundé", "Garoua", "Bamenda", "Bafoussam"], ff: "África miniatura", fe: "Africa miniature" },
+{ n: "República Centroafricana", ne: "Central African Rep", c: "Bangui", cont: "África", ce: "Africa", r: "Centro África", re: "Central Africa", f: "🇨🇫", p: "5M", ci: ["Bangui", "Bimbo", "Berbérati", "Carnot", "Bambari"], ff: "Diamantes oro", fe: "Diamonds gold" },
+{ n: "Guinea Ecuatorial", ne: "Equatorial Guinea", c: "Malabo", cont: "África", ce: "Africa", r: "Centro África", re: "Central Africa", f: "🇬🇶", p: "1M", ci: ["Bata", "Malabo", "Ebebiyin", "Aconibe", "Añisoc"], ff: "Petróleo rico", fe: "Oil rich" },
+{ n: "Gabón", ne: "Gabon", c: "Libreville", cont: "África", ce: "Africa", r: "Centro África", re: "Central Africa", f: "🇬🇦", p: "2M", ci: ["Libreville", "Port-Gentil", "Franceville", "Oyem", "Moanda"], ff: "Bosques vírgenes", fe: "Virgin forests" },
+{ n: "República del Congo", ne: "Congo Republic", c: "Brazzaville", cont: "África", ce: "Africa", r: "Centro África", re: "Central Africa", f: "🇨🇬", p: "5M", ci: ["Brazzaville", "Pointe-Noire", "Dolisie", "Kayes", "Owando"], ff: "Río Congo", fe: "Congo River" },
+{ n: "RD del Congo", ne: "DR Congo", c: "Kinshasa", cont: "África", ce: "Africa", r: "Centro África", re: "Central Africa", f: "🇨🇩", p: "90M", ci: ["Kinshasa", "Lubumbashi", "Mbuji-Mayi", "Kananga", "Kisangani"], ff: "2º más grande", fe: "2nd largest" },
+{ n: "Angola", ne: "Angola", c: "Luanda", cont: "África", ce: "Africa", r: "Centro África", re: "Central Africa", f: "🇦🇴", p: "32M", ci: ["Luanda", "Huambo", "Lobito", "Benguela", "Lubango"], ff: "Diamantes petróleo", fe: "Diamonds oil" },
+{ n: "Zambia", ne: "Zambia", c: "Lusaka", cont: "África", ce: "Africa", r: "Sur África", re: "South Africa", f: "🇿🇲", p: "18M", ci: ["Lusaka", "Kitwe", "Ndola", "Kabwe", "Chingola"], ff: "Cataratas Victoria", fe: "Victoria Falls" },
+{ n: "Zimbabue", ne: "Zimbabwe", c: "Harare", cont: "África", ce: "Africa", r: "Sur África", re: "South Africa", f: "🇿🇼", p: "15M", ci: ["Harare", "Bulawayo", "Chitungwiza", "Mutare", "Gweru"], ff: "Gran Zimbabue", fe: "Great Zimbabwe" },
+{ n: "Malaui", ne: "Malawi", c: "Lilongüe", cont: "África", ce: "Africa", r: "Sur África", re: "South Africa", f: "🇲🇼", p: "19M", ci: ["Lilongüe", "Blantyre", "Mzuzu", "Zomba", "Kasungu"], ff: "Lago Malaui", fe: "Lake Malawi" },
+{ n: "Mozambique", ne: "Mozambique", c: "Maputo", cont: "África", ce: "Africa", r: "Sur África", re: "South Africa", f: "🇲🇿", p: "31M", ci: ["Maputo", "Matola", "Nampula", "Beira", "Chimoio"], ff: "Playa Tofo", fe: "Tofo beach" },
+{ n: "Botsuana", ne: "Botswana", c: "Gaborone", cont: "África", ce: "Africa", r: "Sur África", re: "South Africa", f: "🇧🇼", p: "2M", ci: ["Gaborone", "Francistown", "Molepolole", "Maun", "Serowe"], ff: "Delta Okavango", fe: "Okavango delta" },
+{ n: "Namibia", ne: "Namibia", c: "Windhoek", cont: "África", ce: "Africa", r: "Sur África", re: "South Africa", f: "🇳🇦", p: "2M", ci: ["Windhoek", "Rundu", "Walvis Bay", "Oshakati", "Swakopmund"], ff: "Desierto Namib", fe: "Namib desert" },
+{ n: "Lesoto", ne: "Lesotho", c: "Maseru", cont: "África", ce: "Africa", r: "Sur África", re: "South Africa", f: "🇱🇸", p: "2M", ci: ["Maseru", "Teyateyaneng", "Mafeteng", "Hlotse", "Mohale"], ff: "Reino cielo", fe: "Kingdom sky" },
+{ n: "Esuatini", ne: "Eswatini", c: "Mbabane", cont: "África", ce: "Africa", r: "Sur África", re: "South Africa", f: "🇸🇿", p: "1M", ci: ["Mbabane", "Manzini", "Lobamba", "Big Bend", "Malkerns"], ff: "Última monarquía", fe: "Last monarchy" },
+{ n: "Madagascar", ne: "Madagascar", c: "Antananarivo", cont: "África", ce: "Africa", r: "Este África", re: "East Africa", f: "🇲🇬", p: "28M", ci: ["Antananarivo", "Toamasina", "Antsirabe", "Fianarantsoa", "Mahajanga"], ff: "Lémures únicos", fe: "Unique lemurs" },
+{ n: "Mauricio", ne: "Mauritius", c: "Port Louis", cont: "África", ce: "Africa", r: "Este África", re: "East Africa", f: "🇲🇺", p: "1M", ci: ["Port Louis", "Beau Bassin", "Vacoas", "Curepipe", "Quatre Bornes"], ff: "Pájaro dodo", fe: "Dodo bird" },
+{ n: "Comoras", ne: "Comoros", c: "Moroni", cont: "África", ce: "Africa", r: "Este África", re: "East Africa", f: "🇰🇲", p: "0.9M", ci: ["Moroni", "Mutsamudu", "Fomboni", "Domoni", "Tsimbeo"], ff: "Islas perfume", fe: "Perfume islands" },
+{ n: "Seychelles", ne: "Seychelles", c: "Victoria", cont: "África", ce: "Africa", r: "Este África", re: "East Africa", f: "🇸🇨", p: "0.1M", ci: ["Victoria", "Anse Boileau", "Beau Vallon", "Cascade", "Takamaka"], ff: "Paraíso playas", fe: "Beach paradise" },
+{ n: "Cabo Verde", ne: "Cape Verde", c: "Praia", cont: "África", ce: "Africa", r: "Oeste África", re: "West Africa", f: "🇨🇻", p: "0.5M", ci: ["Praia", "Mindelo", "Santa Maria", "Assomada", "Tarrafal"], ff: "Música morna", fe: "Morna music" },
+{ n: "Santo Tomé y Príncipe", ne: "Sao Tome Principe", c: "Santo Tomé", cont: "África", ce: "Africa", r: "Centro África", re: "Central Africa", f: "🇸🇹", p: "0.2M", ci: ["Santo Tomé", "Trindade", "Neves", "Santana", "Guadalupe"], ff: "Cacao fino", fe: "Fine cocoa" },
+{ n: "Nueva Zelanda", ne: "New Zealand", c: "Wellington", cont: "Oceanía", ce: "Oceania", r: "Oceanía", re: "Oceania", f: "🇳🇿", p: "5M", ci: ["Auckland", "Wellington", "Christchurch", "Hamilton", "Tauranga"], ff: "Sufragio femenino", fe: "Women suffrage" },
+{ n: "Papúa Nueva Guinea", ne: "Papua New Guinea", c: "Port Moresby", cont: "Oceanía", ce: "Oceania", r: "Melanesia", re: "Melanesia", f: "🇵🇬", p: "9M", ci: ["Port Moresby", "Lae", "Arawa", "Mount Hagen", "Popondetta"], ff: "800 idiomas", fe: "800 languages" },
+{ n: "Fiyi", ne: "Fiji", c: "Suva", cont: "Oceanía", ce: "Oceania", r: "Melanesia", re: "Melanesia", f: "🇫🇯", p: "0.9M", ci: ["Suva", "Lautoka", "Nadi", "Labasa", "Ba"], ff: "Agua Fiji", fe: "Fiji water" },
+{ n: "Islas Salomón", ne: "Solomon Islands", c: "Honiara", cont: "Oceanía", ce: "Oceania", r: "Melanesia", re: "Melanesia", f: "🇸🇧", p: "0.7M", ci: ["Honiara", "Gizo", "Auki", "Kirakira", "Buala"], ff: "WWII batallas", fe: "WWII battles" },
+{ n: "Vanuatu", ne: "Vanuatu", c: "Port Vila", cont: "Oceanía", ce: "Oceania", r: "Melanesia", re: "Melanesia", f: "🇻🇺", p: "0.3M", ci: ["Port Vila", "Luganville", "Norsup", "Sola", "Isangel"], ff: "Volcanes activos", fe: "Active volcanoes" },
+{ n: "Samoa", ne: "Samoa", c: "Apia", cont: "Oceanía", ce: "Oceania", r: "Polinesia", re: "Polynesia", f: "🇼🇸", p: "0.2M", ci: ["Apia", "Vaitele", "Faleula", "Siusega", "Vaiusu"], ff: "Tatuajes tribales", fe: "Tribal tattoos" },
+{ n: "Tonga", ne: "Tonga", c: "Nukualofa", cont: "Oceanía", ce: "Oceania", r: "Polinesia", re: "Polynesia", f: "🇹🇴", p: "0.1M", ci: ["Nukualofa", "Neiafu", "Haveluloto", "Vaini", "Pangai"], ff: "Reino Pacífico", fe: "Pacific kingdom" },
+{ n: "Kiribati", ne: "Kiribati", c: "Tarawa", cont: "Oceanía", ce: "Oceania", r: "Micronesia", re: "Micronesia", f: "🇰🇮", p: "0.1M", ci: ["Tarawa", "Betio", "Bikenibeu", "Teaoraereke", "Bairiki"], ff: "Línea Ecuador", fe: "Equator line" },
+{ n: "Micronesia", ne: "Micronesia", c: "Palikir", cont: "Oceanía", ce: "Oceania", r: "Micronesia", re: "Micronesia", f: "🇫🇲", p: "0.1M", ci: ["Weno", "Tofol", "Kolonia", "Palikir", "Sokehs"], ff: "607 islas", fe: "607 islands" },
+{ n: "Palaos", ne: "Palau", c: "Ngerulmud", cont: "Oceanía", ce: "Oceania", r: "Micronesia", re: "Micronesia", f: "🇵🇼", p: "0.02M", ci: ["Koror", "Ngerulmud", "Airai", "Melekeok", "Ngarchelong"], ff: "Medusas doradas", fe: "Golden jellyfish" },
+{ n: "Islas Marshall", ne: "Marshall Islands", c: "Majuro", cont: "Oceanía", ce: "Oceania", r: "Micronesia", re: "Micronesia", f: "🇲🇭", p: "0.06M", ci: ["Majuro", "Ebeye", "Arno", "Jabor", "Wotje"], ff: "Atolones coral", fe: "Coral atolls" },
+{ n: "Nauru", ne: "Nauru", c: "Yaren", cont: "Oceanía", ce: "Oceania", r: "Micronesia", re: "Micronesia", f: "🇳🇷", p: "0.01M", ci: ["Yaren", "Denigomodu", "Aiwo", "Buada", "Anabar"], ff: "3er país pequeño", fe: "3rd smallest" },
+{ n: "Tuvalu", ne: "Tuvalu", c: "Funafuti", cont: "Oceanía", ce: "Oceania", r: "Polinesia", re: "Polynesia", f: "🇹🇻", p: "0.01M", ci: ["Funafuti", "Vaiaku", "Asau", "Lolua", "Tanrake"], ff: "4º más pequeño", fe: "4th smallest" }
+];
+
+const modos = [
+  { id: 'capital', nom: 'Capital', nome: 'Capital', icon: Building2, col: 'bg-blue-500' },
+  { id: 'pais', nom: 'País por Capital', nome: 'Country by Capital', icon: MapPin, col: 'bg-green-500' },
+  { id: 'bandera', nom: 'Bandera', nome: 'Flag', icon: Flag, col: 'bg-red-500' },
+  { id: 'continente', nom: 'Continente', nome: 'Continent', icon: Globe, col: 'bg-purple-500' },
+  { id: 'ciudad', nom: 'Ciudad', nome: 'City', icon: Building2, col: 'bg-orange-500' },
+  { id: 'poblacion', nom: 'Población', nome: 'Population', icon: Users, col: 'bg-pink-500' },
+  { id: 'region', nom: 'Región', nome: 'Region', icon: MapPin, col: 'bg-teal-500' },
+  { id: 'dato', nom: 'Dato Curioso', nome: 'Fun Fact', icon: Lightbulb, col: 'bg-yellow-500' }
+];
+
+export default function App() {
+  const [pant, setPant] = useState('menu');
+  const [modo, setModo] = useState(null);
+  const [dif, setDif] = useState('medio');
+  const [curr, setCurr] = useState(0);
+  const [pts, setPts] = useState(0);
+  const [rach, setRach] = useState(0);
+  const [preg, setPreg] = useState([]);
+  const [sel, setSel] = useState(null);
+  const [res, setRes] = useState(false);
+  const [est, setEst] = useState({ tot: 0, cor: 0, mej: 0 });
+  const [time, setTime] = useState(30);
+  const [timer, setTimer] = useState(false);
+  const [dark, setDark] = useState(false);
+  const [lang, setLang] = useState('es');
+
+  useEffect(() => {
+    if (timer && time > 0 && !res) {
+      const t = setTimeout(() => setTime(time - 1), 1000);
+      return () => clearTimeout(t);
+    } else if (time === 0 && !res) {
+      responder(null);
+    }
+  }, [time, timer, res]);
+
+  const mezclar = (a) => [...a].sort(() => Math.random() - 0.5);
+
+  const getOpts = (todos, corr, campo) => {
+    const opts = [corr];
+    const filtro = todos.filter(x => x[campo] !== corr);
+    while (opts.length < 4 && filtro.length > 0) {
+      const rand = filtro[Math.floor(Math.random() * filtro.length)];
+      if (!opts.includes(rand[campo])) opts.push(rand[campo]);
+    }
+    return mezclar(opts);
+  };
+
+  const crearPregs = (md, nivel) => {
+    let pool = [...paises];
+    if (nivel === 'facil') pool = pool.slice(0, 15);
+    else if (nivel === 'medio') pool = pool.slice(0, 25);
+    
+    const mezc = mezclar([...pool]);
+    const selec = mezc.slice(0, 10);
+    
+    const qs = [];
+    for (let i = 0; i < 10; i++) {
+      const pais = selec[i];
+      let q = {};
+      
+      const nom = lang === 'es' ? pais.n : pais.ne;
+      const cap = pais.c;
+      const con = lang === 'es' ? pais.cont : pais.ce;
+      const reg = lang === 'es' ? pais.r : pais.re;
+      const dat = lang === 'es' ? pais.ff : pais.fe;
+      
+      if (md === 'capital') {
+        q = { 
+          txt: lang === 'es' ? 'Capital de ' + nom + '?' : 'Capital of ' + nom + '?', 
+          resp: cap, 
+          opts: getOpts(pool, cap, 'c'), 
+          pais 
+        };
+      } else if (md === 'pais') {
+        q = { 
+          txt: lang === 'es' ? 'País de ' + cap + '?' : 'Country of ' + cap + '?', 
+          resp: nom, 
+          opts: getOpts(pool, nom, lang === 'es' ? 'n' : 'ne'), 
+          pais 
+        };
+      } else if (md === 'bandera') {
+        q = { 
+          txt: lang === 'es' ? 'País de ' + pais.f + '?' : 'Country of ' + pais.f + '?', 
+          resp: nom, 
+          opts: getOpts(pool, nom, lang === 'es' ? 'n' : 'ne'), 
+          pais 
+        };
+      } else if (md === 'continente') {
+        const conts = lang === 'es' ? ['Europa', 'Asia', 'África', 'América', 'Oceanía'] : ['Europe', 'Asia', 'Africa', 'America', 'Oceania'];
+        q = { 
+          txt: lang === 'es' ? 'Continente de ' + nom + '?' : 'Continent of ' + nom + '?', 
+          resp: con, 
+          opts: mezclar(conts), 
+          pais 
+        };
+      } else if (md === 'ciudad') {
+        const ciudad = pais.ci[Math.floor(Math.random() * pais.ci.length)];
+        q = { 
+          txt: lang === 'es' ? 'País de ' + ciudad + '?' : 'Country of ' + ciudad + '?', 
+          resp: nom, 
+          opts: getOpts(pool, nom, lang === 'es' ? 'n' : 'ne'), 
+          pais 
+        };
+      } else if (md === 'poblacion') {
+        const pops = pool.map(x => x.p);
+        const opts = [pais.p];
+        while (opts.length < 4) {
+          const rp = pops[Math.floor(Math.random() * pops.length)];
+          if (!opts.includes(rp)) opts.push(rp);
+        }
+        q = { 
+          txt: lang === 'es' ? 'Población de ' + nom + '?' : 'Population of ' + nom + '?', 
+          resp: pais.p, 
+          opts: mezclar(opts), 
+          pais 
+        };
+      } else if (md === 'region') {
+        q = { 
+          txt: lang === 'es' ? 'Región de ' + nom + '?' : 'Region of ' + nom + '?', 
+          resp: reg, 
+          opts: getOpts(pool, reg, lang === 'es' ? 'r' : 're'), 
+          pais 
+        };
+      } else if (md === 'dato') {
+        q = { 
+          txt: dat, 
+          resp: nom, 
+          opts: getOpts(pool, nom, lang === 'es' ? 'n' : 'ne'), 
+          pais 
+        };
+      }
+      
+      qs.push(q);
+    }
+    return qs;
+  };
+
+  const empezar = (m) => {
+    setModo(m);
+    setPant('dif');
+  };
+
+  const jugar = (d) => {
+    setDif(d);
+    const qs = crearPregs(modo, d);
+    setPreg(qs);
+    setCurr(0);
+    setPts(0);
+    setRach(0);
+    setSel(null);
+    setRes(false);
+    setTime(30);
+    setTimer(true);
+    setPant('juego');
+  };
+
+  const responder = (r) => {
+    setSel(r);
+    setRes(true);
+    setTimer(false);
+    
+    const ok = r === preg[curr].resp;
+    if (ok) {
+      const nr = rach + 1;
+      const p = 10 + (nr >= 3 ? 5 : 0);
+      setPts(pts + p);
+      setRach(nr);
+      setEst(prev => ({ tot: prev.tot + 1, cor: prev.cor + 1, mej: Math.max(prev.mej, nr) }));
+    } else {
+      setRach(0);
+      setEst(prev => ({ ...prev, tot: prev.tot + 1 }));
+    }
+  };
+
+  const siguiente = () => {
+    if (curr < preg.length - 1) {
+      setCurr(curr + 1);
+      setSel(null);
+      setRes(false);
+      setTime(30);
+      setTimer(true);
+    } else {
+      setPant('fin');
+      setTimer(false);
+    }
+  };
+
+  const reiniciar = () => {
+    setPant('menu');
+    setModo(null);
+    setCurr(0);
+    setPts(0);
+    setRach(0);
+    setPreg([]);
+    setSel(null);
+    setRes(false);
+    setTime(30);
+    setTimer(false);
+  };
+
+  const compartir = () => {
+    const txt = lang === 'es' ? 
+      'Obtuve ' + pts + ' puntos! ' + est.cor + '/10' :
+      'I scored ' + pts + ' points! ' + est.cor + '/10';
+    
+    if (navigator.share) {
+      navigator.share({ title: 'GeoQuiz', text: txt });
+    } else {
+      navigator.clipboard.writeText(txt);
+      alert(lang === 'es' ? 'Copiado!' : 'Copied!');
+    }
+  };
+
+  const bg = dark ? 'bg-gray-900' : 'bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500';
+  const card = dark ? 'bg-gray-800 text-white' : 'bg-white text-gray-800';
+  const txt = dark ? 'text-white' : 'text-white';
+
+  if (pant === 'menu') {
+    return (
+      <div className={'min-h-screen ' + bg + ' p-4'}>
+        <div className="max-w-6xl mx-auto pt-8">
+          <div className="flex justify-end gap-2 mb-4">
+            <button onClick={() => setLang(lang === 'es' ? 'en' : 'es')} className="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg font-semibold">
+              {lang === 'es' ? 'EN' : 'ES'}
+            </button>
+            <button onClick={() => setDark(!dark)} className="bg-white/20 hover:bg-white/30 text-white p-2 rounded-lg">
+              {dark ? <Sun className="w-6 h-6" /> : <Moon className="w-6 h-6" />}
+            </button>
+          </div>
+
+          <div className="text-center mb-8">
+            <div className="flex items-center justify-center gap-3 mb-4">
+              <Globe className={'w-16 h-16 ' + txt} />
+              <h1 className={'text-5xl font-bold ' + txt}>GeoQuiz</h1>
+            </div>
+            <p className={'text-xl ' + txt}>{lang === 'es' ? 'Test de geografía' : 'Geography test'}</p>
+          </div>
+
+          <div className={(dark ? 'bg-gray-800' : 'bg-white/10') + ' backdrop-blur-lg rounded-2xl p-6 mb-6 ' + txt}>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Trophy className="w-6 h-6" />
+                <span className="text-lg font-semibold">{lang === 'es' ? 'Estadísticas' : 'Statistics'}</span>
+              </div>
+              <div className="flex gap-6 text-sm">
+                <div>Total: <span className="font-bold">{est.tot}</span></div>
+                <div>{lang === 'es' ? 'Correctas' : 'Correct'}: <span className="font-bold">{est.cor}</span></div>
+                <div>{lang === 'es' ? 'Precisión' : 'Accuracy'}: <span className="font-bold">{est.tot > 0 ? Math.round((est.cor / est.tot) * 100) : 0}%</span></div>
+                <div>{lang === 'es' ? 'Mejor' : 'Best'}: <span className="font-bold">{est.mej}</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {modos.map(m => {
+              const Icon = m.icon;
+              return (
+                <button
+                  key={m.id}
+                  onClick={() => empezar(m.id)}
+                  className={m.col + ' hover:scale-105 transform transition p-6 rounded-xl shadow-lg text-white'}
+                >
+                  <Icon className="w-12 h-12 mx-auto mb-3" />
+                  <h3 className="text-lg font-bold text-center">{lang === 'es' ? m.nom : m.nome}</h3>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (pant === 'dif') {
+    return (
+      <div className={'min-h-screen ' + bg + ' p-4 flex items-center justify-center'}>
+        <div className={card + ' rounded-2xl p-8 max-w-md w-full shadow-2xl'}>
+          <h2 className="text-3xl font-bold text-center mb-6">{lang === 'es' ? 'Dificultad' : 'Difficulty'}</h2>
+          <div className="space-y-4">
+            <button onClick={() => jugar('facil')} className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-xl text-lg">
+              {lang === 'es' ? '😊 Fácil (15)' : '😊 Easy (15)'}
+            </button>
+            <button onClick={() => jugar('medio')} className="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-4 px-6 rounded-xl text-lg">
+              {lang === 'es' ? '🤔 Medio (25)' : '🤔 Medium (25)'}
+            </button>
+            <button onClick={() => jugar('dificil')} className="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-4 px-6 rounded-xl text-lg">
+              {lang === 'es' ? '🔥 Difícil (30)' : '🔥 Hard (30)'}
+            </button>
+            <button onClick={() => setPant('menu')} className="w-full bg-gray-400 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-xl">
+              {lang === 'es' ? 'Volver' : 'Back'}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (pant === 'juego' && preg.length > 0) {
+    const q = preg[curr];
+    
+    return (
+      <div className={'min-h-screen ' + bg + ' p-4'}>
+        <div className="max-w-3xl mx-auto pt-8">
+          <div className={(dark ? 'bg-gray-800' : 'bg-white/10') + ' backdrop-blur-lg rounded-2xl p-4 mb-6 flex justify-between items-center ' + txt}>
+            <div className="flex gap-6">
+              <div className="text-center">
+                <div className="text-2xl font-bold">{pts}</div>
+                <div className="text-sm">{lang === 'es' ? 'Puntos' : 'Points'}</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold">{rach} 🔥</div>
+                <div className="text-sm">{lang === 'es' ? 'Racha' : 'Streak'}</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold">{curr + 1}/10</div>
+                <div className="text-sm">{lang === 'es' ? 'Pregunta' : 'Question'}</div>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Clock className="w-6 h-6" />
+              <span className={'text-2xl font-bold ' + (time <= 5 ? 'text-red-300' : '')}>{time}s</span>
+            </div>
+          </div>
+
+          <div className={card + ' rounded-2xl p-8 shadow-2xl'}>
+            <div className="mb-6">
+              <div className="text-center text-2xl md:text-3xl font-bold mb-4">{q.txt}</div>
+              {modo === 'bandera' && <div className="text-center text-8xl mb-4">{q.pais.f}</div>}
+            </div>
+
+            <div className="grid grid-cols-1 gap-3">
+              {q.opts.map((opt, i) => {
+                let bc = 'w-full p-4 rounded-xl text-lg font-semibold transition transform hover:scale-105';
+                if (!res) {
+                  bc += ' bg-blue-500 hover:bg-blue-600 text-white';
+                } else if (opt === q.resp) {
+                  bc += ' bg-green-500 text-white';
+                } else if (opt === sel) {
+                  bc += ' bg-red-500 text-white';
+                } else {
+                  bc += ' bg-gray-300 text-gray-600';
+                }
+                
+                return (
+                  <button key={i} onClick={() => !res && responder(opt)} disabled={res} className={bc}>
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+
+            {res && (
+              <div className="mt-6">
+                <div className={'text-center text-2xl font-bold mb-4 ' + (sel === q.resp ? 'text-green-600' : 'text-red-600')}>
+                  {sel === q.resp ? (lang === 'es' ? '✓ Correcto!' : '✓ Correct!') : (lang === 'es' ? '✗ Respuesta: ' : '✗ Answer: ') + q.resp}
+                </div>
+                <button onClick={siguiente} className="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-4 px-6 rounded-xl text-lg">
+                  {curr < 9 ? (lang === 'es' ? 'Siguiente →' : 'Next →') : (lang === 'es' ? 'Ver Resultados' : 'View Results')}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (pant === 'fin') {
+    return (
+      <div className={'min-h-screen ' + bg + ' p-4 flex items-center justify-center'}>
+        <div className={card + ' rounded-2xl p-8 max-w-md w-full shadow-2xl'}>
+          <div className="text-center">
+            <Trophy className="w-24 h-24 mx-auto mb-4 text-yellow-500" />
+            <h2 className="text-4xl font-bold mb-4">{lang === 'es' ? 'Terminado!' : 'Game Over!'}</h2>
+            <div className="text-6xl font-bold text-purple-600 mb-6">{pts}</div>
+            <div className="space-y-2 text-lg mb-6">
+              <div>{lang === 'es' ? 'Correctas' : 'Correct'}: <span className="font-bold">{est.cor}</span> / 10</div>
+              <div>{lang === 'es' ? 'Mejor racha' : 'Best streak'}: <span className="font-bold">{est.mej}</span></div>
+              <div>{lang === 'es' ? 'Precisión' : 'Accuracy'}: <span className="font-bold">{Math.round((est.cor / 10) * 100)}%</span></div>
+            </div>
+            <div className="space-y-3">
+              <button onClick={compartir} className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 px-6 rounded-xl flex items-center justify-center gap-2">
+                <Share2 className="w-5 h-5" />
+                {lang === 'es' ? 'Compartir' : 'Share'}
+              </button>
+              <button onClick={() => jugar(dif)} className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-xl">
+                {lang === 'es' ? 'Jugar de Nuevo' : 'Play Again'}
+              </button>
+              <button onClick={reiniciar} className="w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-4 px-6 rounded-xl flex items-center justify-center gap-2">
+                <Home className="w-5 h-5" />
+                {lang === 'es' ? 'Menú' : 'Menu'}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}
